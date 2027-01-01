@@ -15,16 +15,15 @@ https://github.com/deagil/umbrel
 3. Open the **deagil** store and install **mymonzo**.
 4. Leave **Require Umbrel login** turned on. Do not use **Share all apps**.
 
-The tile opens a profile picker: **Who's using mymonzo?** Each profile is a separate mymonzo instance (own Postgres database, dashboard password, and Monzo developer client).
+The tile opens a profile picker: **Who's using mymonzo?** Each profile is a separate mymonzo instance (own Postgres database and Monzo developer client). Umbrel login is the dashboard login.
 
 ## First-run setup (each profile)
 
 Do this once for **dylan** and once for **partner**.
 
-1. Open the mymonzo tile and choose the profile.
-2. The container log prints a **setup code** until a password is chosen (`Settings` in umbrelOS → the app → logs, or `docker` logs for `mymonzo-dylan` / `mymonzo-partner`). Enter the code and choose a password of at least 10 characters.
-3. Create a **Confidential** client at [developers.monzo.com](https://developers.monzo.com). Only confidential clients get refresh tokens.
-4. Register **every** Redirect URL you will use, character for character. Typical values (replace host and port):
+1. Open the mymonzo tile and choose the profile. There is no separate mymonzo password: Umbrel already authenticated you.
+2. Create a **Confidential** client at [developers.monzo.com](https://developers.monzo.com). Only confidential clients get refresh tokens.
+3. Register **every** Redirect URL you will use, character for character. Typical values (replace host and port):
 
    | Where you open Umbrel | dylan | partner |
    | --- | --- | --- |
@@ -34,8 +33,9 @@ Do this once for **dylan** and once for **partner**.
 
    The Settings page shows the exact Redirect URL for the address you currently have open. If you use HTTPS on umbrelOS, register the `https://` form as well.
 
-5. Paste the Client ID and secret into setup, connect Monzo, approve access in the Monzo app, then press **Check again**.
-6. **Import full history immediately.** Monzo only returns more than 90 days of transactions in the **first 5 minutes** after you connect. Use **Import full history** on the setup page (or import Monzo's CSV later).
+4. Paste the Client ID and secret into setup. Do **not** connect yet.
+5. When the Monzo app is open and you can approve straight away, press **I'm ready, connect Monzo**. Keep the setup page open.
+6. After you approve in the Monzo app, mymonzo waits until that approval is detected, then imports full history. Monzo only returns more than 90 days of transactions in the **first 5 minutes** after you connect. If that window was missed, use **Reconnect and re-import full history**.
 
 Repeat for the other profile with a **different** Monzo developer client.
 
@@ -46,7 +46,7 @@ After install, umbrelOS creates:
 - `data/dylan.env`
 - `data/partner.env`
 
-under the app data directory. Uncomment a line to pin that value (it then cannot be changed in the browser). Restart the app after editing. You can also leave them blank and use the dashboard Settings screens for the password, Monzo client, and MCP tokens.
+under the app data directory. Uncomment a line to pin that value (it then cannot be changed in the browser). Restart the app after editing. You can also leave them blank and use the dashboard Settings screens for the Monzo client and MCP tokens.
 
 `REAUTH_WEBHOOK_URL` / `REAUTH_WEBHOOK_SECRET` are optional. mymonzo records the last successful Monzo in-app approval and treats it as expiring after 90 days (Monzo does not expose the real expiry). A banner appears from 14 days out. If a webhook URL is set, JSON is posted at 14, 7, 3 and 1 days before expiry and immediately if Monzo starts requiring approval again.
 
@@ -55,7 +55,7 @@ under the app data directory. Uncomment a line to pin that value (it then cannot
 1. Keep **Require Umbrel login** on for this app.
 2. Do **not** enable **Share all apps**.
 3. In umbrelOS, share **only** the mymonzo app with your partner's Umbrel user account.
-4. Each person still picks their own profile and uses that profile's mymonzo password.
+4. Each person still picks their own profile. Umbrel login is enough; there is no extra mymonzo password.
 
 ## Agents (MCP)
 
@@ -100,4 +100,4 @@ printf '# local\n' > .local-data/partner.env
 docker compose -f docker-compose.local.yml up --build
 ```
 
-Open http://127.0.0.1:38310 — passwords are `dylan-password-1` and `partner-password-1` in this local file only.
+Open http://127.0.0.1:38310. Local compose also sets `AUTH_MODE=proxy`, so there is no dashboard password.
