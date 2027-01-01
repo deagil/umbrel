@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: finance
 name: mymonzo
-version: "0.1.2"
+version: "0.1.3"
 tagline: Your Monzo accounts in Postgres, one profile each
 description: >-
   mymonzo keeps a private copy of Monzo transactions in Postgres, with a
