@@ -25,7 +25,7 @@ services:
         condition: service_started
 
   mymonzo-dylan:
-    image: ghcr.io/deagil/mymonzo:main
+    image: ghcr.io/deagil/mymonzo:main@sha256:ef650f0fb63ea6af2335641bfbdcfe8dc75881686e3b0c5dc02b2b6adc510510
     restart: on-failure
     init: true
     env_file:
@@ -47,7 +47,7 @@ services:
     command: ["node", "dist/cli.js", "serve"]
 
   mymonzo-partner:
-    image: ghcr.io/deagil/mymonzo:main
+    image: ghcr.io/deagil/mymonzo:main@sha256:ef650f0fb63ea6af2335641bfbdcfe8dc75881686e3b0c5dc02b2b6adc510510
     restart: on-failure
     init: true
     env_file:
