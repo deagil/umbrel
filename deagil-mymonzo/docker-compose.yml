@@ -1,0 +1,86 @@
+version: "3.7"
+
+# Image digests: pin postgres and nginx to the multi-arch index.
+# ghcr.io/deagil/mymonzo is published by GitHub Actions on main/tags; pin the
+# digest here after the first public package is available.
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: deagil-mymonzo_picker_1
+      APP_PORT: 80
+      # Agents on the tailnet cannot send Umbrel cookies. MCP stays protected by its bearer token.
+      PROXY_AUTH_WHITELIST: "/dylan/mcp,/partner/mcp"
+
+  picker:
+    image: nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+    restart: on-failure
+    volumes:
+      - ${APP_DATA_DIR}/picker:/usr/share/nginx/html:ro
+      - ${APP_DATA_DIR}/picker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      mymonzo-dylan:
+        condition: service_started
+      mymonzo-partner:
+        condition: service_started
+
+  mymonzo-dylan:
+    image: ghcr.io/deagil/mymonzo:main@sha256:ef650f0fb63ea6af2335641bfbdcfe8dc75881686e3b0c5dc02b2b6adc510510
+    restart: on-failure
+    init: true
+    env_file:
+      - ${APP_DATA_DIR}/data/dylan.env
+    environment:
+      PORT: "3000"
+      BASE_PATH: /dylan
+      PROFILE_NAME: dylan
+      TRUST_PROXY: "1"
+      TOKEN_FILE: /data/tokens.json
+      SETTINGS_FILE: /data/settings.json
+      DATABASE_URL: postgres://mymonzo:${APP_MYMONZO_POSTGRES_PASSWORD}@postgres:5432/mymonzo_dylan
+      SYNC_INTERVAL_MINUTES: "15"
+    volumes:
+      - ${APP_DATA_DIR}/data/dylan:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["node", "dist/cli.js", "serve"]
+
+  mymonzo-partner:
+    image: ghcr.io/deagil/mymonzo:main@sha256:ef650f0fb63ea6af2335641bfbdcfe8dc75881686e3b0c5dc02b2b6adc510510
+    restart: on-failure
+    init: true
+    env_file:
+      - ${APP_DATA_DIR}/data/partner.env
+    environment:
+      PORT: "3000"
+      BASE_PATH: /partner
+      PROFILE_NAME: partner
+      TRUST_PROXY: "1"
+      TOKEN_FILE: /data/tokens.json
+      SETTINGS_FILE: /data/settings.json
+      DATABASE_URL: postgres://mymonzo:${APP_MYMONZO_POSTGRES_PASSWORD}@postgres:5432/mymonzo_partner
+      SYNC_INTERVAL_MINUTES: "15"
+    volumes:
+      - ${APP_DATA_DIR}/data/partner:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["node", "dist/cli.js", "serve"]
+
+  postgres:
+    image: postgres:17@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57
+    restart: on-failure
+    stop_grace_period: 1m
+    environment:
+      POSTGRES_USER: mymonzo
+      POSTGRES_PASSWORD: ${APP_MYMONZO_POSTGRES_PASSWORD}
+      POSTGRES_DB: mymonzo
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+      - ${APP_DATA_DIR}/data/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mymonzo -d mymonzo"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
