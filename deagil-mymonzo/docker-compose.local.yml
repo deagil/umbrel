@@ -24,12 +24,12 @@ services:
       BASE_PATH: /dylan
       PROFILE_NAME: dylan
       TRUST_PROXY: "1"
+      AUTH_MODE: proxy
       TOKEN_FILE: /data/tokens.json
       SETTINGS_FILE: /data/settings.json
       DATABASE_URL: postgres://mymonzo:localtest@postgres:5432/mymonzo_dylan
       SYNC_INTERVAL_MINUTES: "15"
       MCP_TOKEN: dylan-mcp-token
-      WEB_PASSWORD: dylan-password-1
     volumes:
       - ./.local-data/dylan:/data
     depends_on:
@@ -46,12 +46,12 @@ services:
       BASE_PATH: /partner
       PROFILE_NAME: partner
       TRUST_PROXY: "1"
+      AUTH_MODE: proxy
       TOKEN_FILE: /data/tokens.json
       SETTINGS_FILE: /data/settings.json
       DATABASE_URL: postgres://mymonzo:localtest@postgres:5432/mymonzo_partner
       SYNC_INTERVAL_MINUTES: "15"
       MCP_TOKEN: partner-mcp-token
-      WEB_PASSWORD: partner-password-1
     volumes:
       - ./.local-data/partner:/data
     depends_on:
