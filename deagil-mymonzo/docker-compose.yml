@@ -29,7 +29,8 @@ services:
     restart: on-failure
     init: true
     env_file:
-      - ${APP_DATA_DIR}/data/dylan.env
+      - path: ${APP_DATA_DIR}/data/dylan.env
+        required: false
     environment:
       PORT: "3000"
       BASE_PATH: /dylan
@@ -51,7 +52,8 @@ services:
     restart: on-failure
     init: true
     env_file:
-      - ${APP_DATA_DIR}/data/partner.env
+      - path: ${APP_DATA_DIR}/data/partner.env
+        required: false
     environment:
       PORT: "3000"
       BASE_PATH: /partner
