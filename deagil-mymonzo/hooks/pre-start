@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="${APP_DATA_DIR}"
+DATA="${APP_DATA_ROOT:-${ROOT}/data}"
+
+mkdir -p "${DATA}/postgres" "${DATA}/dylan" "${DATA}/partner"
+
+write_env() {
+  local profile="$1"
+  local file="${DATA}/${profile}.env"
+  if [[ -f "${file}" ]]; then
+    return
+  fi
+  cat > "${file}" <<EOF
+# Optional overrides for the ${profile} profile. Values set here win over the
+# in-browser setup screens. Leave a line commented to configure that setting
+# in the dashboard instead. Restart the app after editing this file.
+#
+# WEB_PASSWORD=
+# MONZO_CLIENT_ID=
+# MONZO_CLIENT_SECRET=
+# MCP_TOKEN=
+# REAUTH_WEBHOOK_URL=
+# REAUTH_WEBHOOK_SECRET=
+EOF
+  chmod 600 "${file}"
+}
+
+write_env dylan
+write_env partner

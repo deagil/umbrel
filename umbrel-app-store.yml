@@ -1,0 +1,2 @@
+id: "deagil" # Store id: letters and dashes. Every app id must start with this prefix.
+name: "deagil" # Shown in the UI as "deagil App Store".

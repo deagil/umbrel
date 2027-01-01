@@ -1,0 +1,44 @@
+manifestVersion: 1
+id: deagil-mymonzo
+storage:
+  dataRoot: data
+category: finance
+name: mymonzo
+version: "0.1.0"
+tagline: Your Monzo accounts in Postgres, one profile each
+description: >-
+  mymonzo keeps a private copy of Monzo transactions in Postgres, with a
+  dashboard and a read-only MCP server for agents. This Umbrel app runs two
+  fully separate profiles (dylan and partner) behind one tile: each profile
+  has its own database, dashboard password, and Monzo developer client.
+
+
+  Open the tile, pick who is using mymonzo, then finish setup in the browser.
+  Monzo is polled every 15 minutes, so no public webhook or internet exposure
+  is required. Keep Require Umbrel login turned on.
+
+
+  After connecting Monzo, import full history within 5 minutes: Monzo only
+  shares more than 90 days of transactions in that window.
+
+releaseNotes: ""
+
+developer: deagil
+website: https://github.com/deagil/mymonzo
+dependencies: []
+repo: https://github.com/deagil/umbrel
+support: https://github.com/deagil/umbrel/issues
+
+port: 38310
+icon: https://raw.githubusercontent.com/deagil/umbrel/main/deagil-mymonzo/icon.png
+gallery:
+  - https://raw.githubusercontent.com/deagil/umbrel/main/deagil-mymonzo/gallery/1-overview.png
+  - https://raw.githubusercontent.com/deagil/umbrel/main/deagil-mymonzo/gallery/2-settings.png
+  - https://raw.githubusercontent.com/deagil/umbrel/main/deagil-mymonzo/gallery/3-transactions.png
+path: ""
+
+defaultUsername: ""
+defaultPassword: ""
+
+submitter: deagil
+submission: https://github.com/deagil/umbrel
